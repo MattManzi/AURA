@@ -1,9 +1,6 @@
 # AURA — Project Design Report
 
 
-<svg font-family="-apple-system-body, ui-sans-serif, -apple-system, system-ui, &quot;Segoe UI&quot;, Helvetica, &quot;Apple Color Emoji&quot;, Arial, sans-serif, &quot;Segoe UI Emoji&quot;, &quot;Segoe UI Symbol&quot;" font-weight="400" data-d-component="svg" fill="currentColor" style="color:rgb(13, 13, 13)" viewBox="0 0 340 350" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="65" y="5" width="210" height="45" rx="6" fill="#073344" stroke="#00b8d4"/><text x="170" y="24" fill="#8cecff" font-size="12" font-weight="bold" text-anchor="middle">AURA — FRONTEND</text><text x="170" y="39" fill="#a5d7e3" font-size="10" text-anchor="middle">React · TypeScript · HUD</text><path d="M170 50 V82" stroke="currentColor" opacity=".5" stroke-width="1.5"/><text x="180" y="69" fill="currentColor" font-size="9">HTTPS / WebSocket</text><rect x="65" y="82" width="210" height="45" rx="6" fill="#073344" stroke="#00b8d4"/><text x="170" y="101" fill="#8cecff" font-size="12" font-weight="bold" text-anchor="middle">AURA — BACKEND</text><text x="170" y="116" fill="#a5d7e3" font-size="10" text-anchor="middle">FastAPI · Authentication · REST</text><path d="M170 127 V150 H42 V172 M170 150 H298 V172 M127 150 V172 M212 150 V172" stroke="currentColor" opacity=".5" fill="none" stroke-width="1.5"/><rect x="3" y="172" width="78" height="46" rx="5" fill="#073344" stroke="#198ba4"/><text x="42" y="192" fill="#8cecff" text-anchor="middle" font-size="10" font-weight="bold">Hardware</text><text x="42" y="206" fill="#a5d7e3" text-anchor="middle" font-size="9">Collector</text><path d="M42 218 V240 H170 V260" fill="none" stroke="currentColor" opacity=".35"/><rect x="88" y="172" width="78" height="46" rx="5" fill="#073344" stroke="#198ba4"/><text x="127" y="192" fill="#8cecff" text-anchor="middle" font-size="10" font-weight="bold">Proxmox</text><text x="127" y="206" fill="#a5d7e3" text-anchor="middle" font-size="9">Collector</text><path d="M127 218 V240 H170 V260" fill="none" stroke="currentColor" opacity=".35"/><rect x="173" y="172" width="78" height="46" rx="5" fill="#073344" stroke="#198ba4"/><text x="212" y="192" fill="#8cecff" text-anchor="middle" font-size="10" font-weight="bold">Docker</text><text x="212" y="206" fill="#a5d7e3" text-anchor="middle" font-size="9">Collector</text><path d="M212 218 V240 H170 V260" fill="none" stroke="currentColor" opacity=".35"/><rect x="258" y="172" width="78" height="46" rx="5" fill="#073344" stroke="#198ba4"/><text x="297" y="192" fill="#8cecff" text-anchor="middle" font-size="10" font-weight="bold">Network</text><text x="297" y="206" fill="#a5d7e3" text-anchor="middle" font-size="9">Collector</text><path d="M297 218 V240 H170 V260" fill="none" stroke="currentColor" opacity=".35"/><rect x="65" y="260" width="210" height="38" rx="6" fill="#073344" stroke="#198ba4"/><text x="170" y="283" fill="#8cecff" font-size="11" font-weight="bold" text-anchor="middle">METRICS · EVENTS · STORAGE</text><path d="M170 298 V317" stroke="currentColor" opacity=".5"/><rect x="65" y="317" width="210" height="30" rx="5" fill="none" stroke="#198ba4" stroke-dasharray="4 3"/><text x="170" y="336" fill="currentColor" font-size="11" text-anchor="middle">PROXMOX HOME SERVER</text></svg>
-
-
 **Version:** 0.1.0  
 **Status:** Planning & Design  
 **Project owner:** Mattia Manzi  
@@ -138,6 +135,40 @@ Artificial intelligence, voice interaction, home automation and autonomous infra
 AURA must provide a reliable, lightweight and secure overview of the home server infrastructure, allowing the administrator to identify operational problems and access essential services from a single interface.
 
 The application should remain usable even when individual integrations become unavailable.
+
+## 11. Deployment architecture (proposed)
+
+AURA will run as an always-on self-hosted application using Docker Compose inside a Debian Linux VM on Proxmox VE, not directly on the hypervisor.
+
+```mermaid
+flowchart TD
+    U[Browser via LAN or VPN] --> W[aura-web: Caddy and React]
+    W --> A[aura-api: FastAPI]
+    A --> D[(SQLite persistent volume)]
+    A --> P[Proxmox API - read-only token]
+    A --> M[Restricted host metrics collector]
+    A --> C[Restricted Docker metrics integration]
+```
+
+| Layer | Proposed technology |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, Tailwind CSS, Apache ECharts |
+| Backend | Python, FastAPI |
+| Data | SQLite, persistent volume, bounded metric retention |
+| Delivery | Docker Compose, Caddy, multi-stage builds |
+
+Initial VM allocation: 2 vCPU, 2 GiB RAM and 20 GiB virtual disk, subject to measurement.
+
+Security and operations:
+- Expose only the authenticated web entry point over LAN or VPN, with TLS.
+- Keep the backend internal and use non-root application containers.
+- Use least-privilege Proxmox API tokens and narrowly scoped metrics integrations; do not mount the unrestricted Docker socket.
+- Physical host temperatures, SMART and disk metrics require host-level sources, not container-local psutil readings.
+- Clearly label unavailable and stale metrics.
+- Persist settings and database across container recreation; document backup and restore.
+- Use health checks, restart policies and controlled versioned deployments.
+
+First milestone: initialize frontend/backend, build the HUD with labeled demo data, add Dockerfiles and Compose configuration, implement authentication and health endpoints, connect the read-only Proxmox API, deploy and measure resource usage. No AI or voice functionality.
 
 ---
 
