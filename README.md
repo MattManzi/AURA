@@ -4,7 +4,7 @@
 
 **Your infrastructure, under control.**
 
-![Version](https://img.shields.io/badge/version-0.1.0-00b8d4)
+![Version](https://img.shields.io/badge/version-0.1.1-00b8d4)
 ![Status](https://img.shields.io/badge/status-demo_prototype-orange)
 ![Deployment](https://img.shields.io/badge/deployment-Docker_Compose-blue)
 
@@ -19,11 +19,13 @@ AURA is a self-hosted, modular home server dashboard inspired by futuristic cont
 | Hardware | Demo CPU, RAM, temperature | Host telemetry, load, uptime, history |
 | Storage | Demo used/free capacity and health per disk | Real capacity, SMART, I/O |
 | Virtualization | Demo VM/LXC list and resource use | Read-only Proxmox API |
-| Services | Demo service cards, not clickable | Configurable URLs and availability |
+| Services | Configurable browser-local links | Live availability |
 | Docker | Placeholder panel | Restricted container monitoring |
 | Network | Demo RX/TX and reachability | Interface and connectivity metrics |
 | Operations | Example events, security placeholders | Logs, backup status, alerts |
-| Layout | Hide, restore and reorder modules; browser persistence | Resizing and cross-area placement |
+| Music | Local files and direct audio streams via browser | Server speaker playback |
+| Energy | Manual energy calculator | Meter integration |
+| Layout | Hide, restore, reorder, cross-area placement, width toggle, profiles, JSON import/export | Free-form resizing |
 
 Desktop layout: hardware/storage/network on the left; workloads and services on the right; operations below. Responsive layout stacks panels on small screens.
 
@@ -91,6 +93,9 @@ AURA/
 ```
 
 ## Documentation
+
+- [Dashboard v0.1.1](docs/V0.1.1.md)
+- [Music and audio setup](docs/MUSIC.md)
 
 | Guide | Purpose |
 | --- | --- |
