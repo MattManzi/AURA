@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 — development preview
+
+- HUD summary, layout profiles, group movement, width toggle, service links, browser audio, energy calculator, integration placeholders, resource limits and CI smoke workflow.
+- Live integrations, authentication and server audio remain pending.
+
 ## 0.1.0 — initial prototype
 
 - Modular React dashboard with HUD styling and browser-local layout preferences.
