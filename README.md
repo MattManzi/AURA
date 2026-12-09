@@ -1,175 +1,115 @@
-# AURA — Project Design Report
+# AURA — Home Server Command Center
 
+<p align="center"><img width="146" alt="AURA logo" src="https://github.com/user-attachments/assets/1db6067e-832b-43ee-b332-9978b241170f" /></p>
 
-**Version:** 0.1.0  
-**Status:** Planning & Design  
-**Project owner:** Mattia Manzi  
-**Date:** 2026-12-09
+**Your infrastructure, under control.**
 
-## 1. Project Overview
+![Version](https://img.shields.io/badge/version-0.1.0-00b8d4)
+![Status](https://img.shields.io/badge/status-demo_prototype-orange)
+![Deployment](https://img.shields.io/badge/deployment-Docker_Compose-blue)
 
-AURA is a self-hosted web dashboard designed to provide a centralized control and monitoring interface for a home server infrastructure.
+AURA is a self-hosted, modular home server dashboard inspired by futuristic control rooms and Homepage's service overview. Its goal is to centralize hardware, storage, virtual machines, containers, network and services in one interface. No AI or voice assistant is included.
 
-The project combines infrastructure monitoring, virtualization management, network visibility, service discovery and system security within a modern, futuristic user interface.
+> **Current status:** source code is available; build and runtime validation are pending. All readings are simulated. Authentication and live integrations are not implemented. Keep the prototype bound to loopback; do not expose it directly to the LAN or internet.
 
-AURA takes functional inspiration from Homepage while aiming to provide a more personalized and integrated experience.
+## Features
 
-## 2. Project Objectives
+| Area | Available today | Planned |
+| --- | --- | --- |
+| Hardware | Demo CPU, RAM, temperature | Host telemetry, load, uptime, history |
+| Storage | Demo used/free capacity and health per disk | Real capacity, SMART, I/O |
+| Virtualization | Demo VM/LXC list and resource use | Read-only Proxmox API |
+| Services | Demo service cards, not clickable | Configurable URLs and availability |
+| Docker | Placeholder panel | Restricted container monitoring |
+| Network | Demo RX/TX and reachability | Interface and connectivity metrics |
+| Operations | Example events, security placeholders | Logs, backup status, alerts |
+| Layout | Hide, restore and reorder modules; browser persistence | Resizing and cross-area placement |
 
-- Centralize access to self-hosted applications.
-- Monitor hardware health and resource utilization.
-- Monitor virtual machines and containers.
-- Provide network visibility.
-- Centralize system events and notifications.
-- Reduce the need to access multiple administration interfaces.
-- Maintain low resource consumption.
-- Ensure modularity, security and maintainability.
-- Operate independently of external cloud services.
+Desktop layout: hardware/storage/network on the left; workloads and services on the right; operations below. Responsive layout stacks panels on small screens.
 
-## 3. Initial Infrastructure
+## Quick start
 
-The initial development and deployment target is a single-node Proxmox home server.
+Requires Git, Docker Engine (or Docker Desktop) and Docker Compose v2.
 
-- CPU: Intel Core i7-4790
-- RAM: 12 GB DDR3
-- Primary storage: Samsung SSD 1 TB
-- Additional storage: HDD 1 TB and HDD 1.5 TB
-- Hypervisor: Proxmox VE
-- Architecture: x86-64
-
-The software must remain hardware-independent to support future infrastructure upgrades.
-
-## 4. Functional Requirements
-
-### Command Center
-
-Provide an immediate overview of infrastructure health, resource utilization, active services and recent events.
-
-### Hardware Monitoring
-
-Monitor CPU utilization, frequency, temperature, memory consumption, system load, uptime and hardware health indicators.
-
-### Storage
-
-Monitor disk utilization, available capacity, SMART health, temperatures and read/write activity.
-
-### Virtualization
-
-Integrate with the Proxmox API to retrieve virtual machine and LXC container status, resource utilization and availability.
-
-### Containers
-
-Provide visibility into Docker containers, including operational status, CPU utilization, memory usage and network activity.
-
-### Network
-
-Monitor network interfaces, upload/download traffic, gateway availability, latency and network connectivity.
-
-### Services
-
-Provide a configurable application launcher with service icons, URLs, availability indicators and logical categories.
-
-### Security
-
-Display relevant authentication events, firewall status, failed login attempts and security notifications.
-
-### System Events
-
-Provide a chronological feed of infrastructure events, backup results, service failures and system alerts.
-
-## 5. User Interface
-
-AURA will feature a futuristic HUD-inspired interface characterized by:
-
-- Deep navy backgrounds.
-- Electric cyan accents.
-- Modular dashboard panels.
-- Real-time charts and status indicators.
-- Responsive desktop and mobile layouts.
-- Consistent typography and iconography.
-- Minimal, non-intrusive animations.
-- Accessible and readable information hierarchy.
-
-## 6. Proposed Software Architecture
-
-AURA will adopt a modular client-server architecture consisting of:
-
-- Web frontend.
-- Backend REST API.
-- Infrastructure integration modules.
-- Metrics and event collectors.
-- Configuration and persistence layer.
-- Authentication and authorization layer.
-
-The frontend must never directly expose infrastructure credentials.
-
-## 7. Security Requirements
-
-- Local-first deployment.
-- Authenticated access.
-- Least-privilege infrastructure integrations.
-- Read-only monitoring by default.
-- Server-side secret management.
-- No credentials committed to the repository.
-- Audit logging for administrative operations.
-- Secure remote access through a VPN or equivalent protected mechanism.
-
-## 8. Initial Scope
-
-The first release will focus on monitoring and service discovery.
-
-Artificial intelligence, voice interaction, home automation and autonomous infrastructure management are explicitly outside the initial scope.
-
-## 9. Development Roadmap
-
-- v0.1: User interface and application foundation.
-- v0.2: Hardware and Proxmox integration.
-- v0.3: Storage, containers and service discovery.
-- v0.4: Network monitoring.
-- v0.5: Security and centralized events.
-- v0.6: Backup monitoring and notifications.
-- v1.0: Stable, documented and deployable release.
-
-## 10. Success Criteria
-
-AURA must provide a reliable, lightweight and secure overview of the home server infrastructure, allowing the administrator to identify operational problems and access essential services from a single interface.
-
-The application should remain usable even when individual integrations become unavailable.
-
-## 11. Deployment architecture (proposed)
-
-AURA will run as an always-on self-hosted application using Docker Compose inside a Debian Linux VM on Proxmox VE, not directly on the hypervisor.
-
-```mermaid
-flowchart TD
-    U[Browser via LAN or VPN] --> W[aura-web: Caddy and React]
-    W --> A[aura-api: FastAPI]
-    A --> D[(SQLite persistent volume)]
-    A --> P[Proxmox API - read-only token]
-    A --> M[Restricted host metrics collector]
-    A --> C[Restricted Docker metrics integration]
+```bash
+git clone https://github.com/MattManzi/AURA.git
+cd AURA
+cp .env.example .env
+docker compose up -d --build
+docker compose ps
 ```
 
-| Layer | Proposed technology |
+Open [http://localhost:8080](http://localhost:8080). For installation on a remote server, use an SSH tunnel from your workstation:
+
+```bash
+ssh -N -L 8080:127.0.0.1:8080 user@SERVER_IP
+```
+
+Replace the user and server address with your Debian VM details. Open the same localhost URL while the tunnel is running.
+
+Full instructions: [Installation](docs/INSTALLATION.md). For immediate diagnostics: [Troubleshooting](docs/TROUBLESHOOTING.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    B[Browser] --> W[Caddy + React]
+    W -->|/api/*| A[FastAPI demo API]
+    A -. future .-> P[Proxmox read-only API]
+    A -. future .-> H[Host telemetry]
+    A -. future .-> D[Restricted Docker integration]
+```
+
+The recommended deployment target is a Debian VM on Proxmox, not the hypervisor itself. The current implementation has two containers and no database. SQLite, authentication, historical metrics and live integrations are planned.
+
+## Repository layout
+
+```text
+AURA/
+├── frontend/
+│   ├── src/
+│   │   ├── main.tsx       # Dashboard, navigation, layout state
+│   │   ├── modules.tsx    # Module registry and rendering
+│   │   └── style.css      # HUD design and responsive layout
+│   ├── index.html
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── Caddyfile          # Static frontend and API proxy
+│   └── Dockerfile
+├── backend/
+│   ├── main.py           # Demo snapshot and health endpoints
+│   ├── requirements.txt
+│   └── Dockerfile
+├── docs/                 # Installation, usage and engineering guides
+├── compose.yaml
+├── .env.example
+├── .gitignore
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── SECURITY.md
+└── README.md
+```
+
+## Documentation
+
+| Guide | Purpose |
 | --- | --- |
-| Frontend | React, TypeScript, Vite, Tailwind CSS, Apache ECharts |
-| Backend | Python, FastAPI |
-| Data | SQLite, persistent volume, bounded metric retention |
-| Delivery | Docker Compose, Caddy, multi-stage builds |
+| [Quick start](docs/QUICKSTART.md) | Start the demo quickly |
+| [Installation](docs/INSTALLATION.md) | Local and Proxmox VM deployment |
+| [User guide](docs/USER_GUIDE.md) | Navigate and customize the dashboard |
+| [Architecture](docs/ARCHITECTURE.md) | Containers, data flow and future integrations |
+| [Module development](docs/MODULES.md) | Add and maintain widgets |
+| [API reference](docs/API.md) | Current endpoints and data model |
+| [Operations](docs/OPERATIONS.md) | Logs, upgrades, rollback and recovery |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | Common errors and diagnostics |
+| [Roadmap](docs/ROADMAP.md) | Planned releases and acceptance criteria |
+| [Original project report](docs/PROJECT_REPORT.md) | Design goals and initial proposal |
+| [Contributing](CONTRIBUTING.md) | Development and contribution workflow |
+| [Security](SECURITY.md) | Deployment limits and vulnerability reporting |
+| [Changelog](CHANGELOG.md) | Project history |
 
-Initial VM allocation: 2 vCPU, 2 GiB RAM and 20 GiB virtual disk, subject to measurement.
+## License
 
-Security and operations:
-- Expose only the authenticated web entry point over LAN or VPN, with TLS.
-- Keep the backend internal and use non-root application containers.
-- Use least-privilege Proxmox API tokens and narrowly scoped metrics integrations; do not mount the unrestricted Docker socket.
-- Physical host temperatures, SMART and disk metrics require host-level sources, not container-local psutil readings.
-- Clearly label unavailable and stale metrics.
-- Persist settings and database across container recreation; document backup and restore.
-- Use health checks, restart policies and controlled versioned deployments.
+No license has been selected yet. Public visibility does not grant an open-source license.
 
-First milestone: initialize frontend/backend, build the HUD with labeled demo data, add Dockerfiles and Compose configuration, implement authentication and health endpoints, connect the read-only Proxmox API, deploy and measure resource usage. No AI or voice functionality.
-
----
-
-**AURA — Your infrastructure, under control.**<img width="146" height="150" alt="download" src="https://github.com/user-attachments/assets/1db6067e-832b-43ee-b332-9978b241170f" />
+**AURA — Your infrastructure, under control.**
